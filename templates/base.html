@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Электронный справочник НПА{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'home' %}">
+                <span class="brand-mark">НПА</span>
+                <span>Электронный справочник</span>
+            </a>
+            <nav class="main-nav" aria-label="Основная навигация">
+                <a href="{% url 'documents:list' %}">Справочник</a>
+                <a href="{% url 'admin:index' %}">Админ-панель</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>Локальный справочник нормативно-правовых документов</span>
+            <span>Источник ссылок: ИПС «Әділет»</span>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Справочник документов{% endblock %}
+
+{% block content %}
+<section class="container page-head">
+    <div>
+        <p class="eyebrow">Справочник</p>
+        <h1>Нормативно-правовые документы</h1>
+    </div>
+    <a class="button secondary" href="{% url 'admin:index' %}">Управление</a>
+</section>
+
+<section class="container">
+    <form class="filters" method="get">
+        <div class="field field-wide">
+            <label for="search">Поиск</label>
+            <input id="search" type="search" name="q" value="{{ query }}" placeholder="Название, описание, номер или орган">
+        </div>
+        <div class="field">
+            <label for="category">Категория</label>
+            <select id="category" name="category">
+                <option value="">Все категории</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="status">Статус</label>
+            <select id="status" name="status">
+                <option value="">Все статусы</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="sort">Сортировка</label>
+            <select id="sort" name="sort">
+                <option value="date_desc" {% if selected_sort == "date_desc" %}selected{% endif %}>Сначала новые</option>
+                <option value="date_asc" {% if selected_sort == "date_asc" %}selected{% endif %}>Сначала старые</option>
+                <option value="title" {% if selected_sort == "title" %}selected{% endif %}>По названию</option>
+                <option value="category" {% if selected_sort == "category" %}selected{% endif %}>По категории</option>
+                <option value="created" {% if selected_sort == "created" %}selected{% endif %}>По дате добавления</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit">Применить</button>
+            <a class="button ghost" href="{% url 'documents:list' %}">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+<section class="container results-section">
+    <div class="results-meta">
+        <span>Найдено: {{ total_found }}</span>
+    </div>
+
+    <div class="table-wrap">
+        <table class="documents-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Категория</th>
+                    <th>Номер</th>
+                    <th>Дата</th>
+                    <th>Статус</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for document in documents %}
+                    <tr>
+                        <td>
+                            <strong>{{ document.title }}</strong>
+                            {% if document.description %}
+                                <small>{{ document.description|truncatechars:120 }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ document.category.name }}</td>
+                        <td>{{ document.document_number|default:"-" }}</td>
+                        <td>{{ document.adoption_date|date:"d.m.Y" }}</td>
+                        <td><span class="status status-{{ document.status }}">{{ document.get_status_display }}</span></td>
+                        <td class="table-action">
+                            <a class="button small" href="{% url 'documents:detail' document.pk %}">Подробнее</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-cell">По выбранным параметрам документы не найдены.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Страницы">
+            {% if page_obj.has_previous %}
+                <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">Назад</a>
+            {% endif %}
+            <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">Вперед</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

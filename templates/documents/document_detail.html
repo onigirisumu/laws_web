@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ document.title }}{% endblock %}
+
+{% block content %}
+<section class="container detail-page">
+    <a class="back-link" href="{% url 'documents:list' %}">Вернуться к списку</a>
+
+    <article class="detail-layout">
+        <div class="detail-main">
+            <p class="eyebrow">{{ document.category.name }}</p>
+            <h1>{{ document.title }}</h1>
+            <p class="detail-description">{{ document.description|default:"Описание для документа пока не добавлено." }}</p>
+            <div class="detail-actions">
+                {% if document.source_url %}
+                    <a class="button primary" href="{{ document.source_url }}" target="_blank" rel="noopener">Открыть на сайте Әділет</a>
+                {% endif %}
+                {% if document.file %}
+                    <a class="button secondary" href="{{ document.file.url }}" download>Скачать PDF</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <aside class="detail-panel">
+            <dl>
+                <div>
+                    <dt>Номер</dt>
+                    <dd>{{ document.document_number|default:"Не указан" }}</dd>
+                </div>
+                <div>
+                    <dt>Дата принятия</dt>
+                    <dd>{{ document.adoption_date|date:"d.m.Y" }}</dd>
+                </div>
+                <div>
+                    <dt>Орган принятия</dt>
+                    <dd>{{ document.authority|default:"Не указан" }}</dd>
+                </div>
+                <div>
+                    <dt>Статус</dt>
+                    <dd><span class="status status-{{ document.status }}">{{ document.get_status_display }}</span></dd>
+                </div>
+                <div>
+                    <dt>Добавлен</dt>
+                    <dd>{{ document.created_at|date:"d.m.Y H:i" }}</dd>
+                </div>
+                <div>
+                    <dt>Обновлен</dt>
+                    <dd>{{ document.updated_at|date:"d.m.Y H:i" }}</dd>
+                </div>
+            </dl>
+        </aside>
+    </article>
+</section>
+{% endblock %}

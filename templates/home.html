@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Главная | Электронный справочник НПА{% endblock %}
+
+{% block content %}
+<section class="home-band">
+    <div class="container home-layout">
+        <div class="home-copy">
+            <h1>Электронный справочник нормативно-правовых документов</h1>
+            <form class="quick-search" action="{% url 'documents:list' %}" method="get">
+                <label for="home-search">Поиск документа</label>
+                <div class="search-row">
+                    <input id="home-search" type="search" name="q" placeholder="Например: государственная служба">
+                    <button type="submit">Найти</button>
+                </div>
+            </form>
+            <div class="home-actions">
+                <a class="button primary" href="{% url 'documents:list' %}">Перейти к справочнику</a>
+                <a class="button secondary" href="{% url 'admin:index' %}">Административный вход</a>
+            </div>
+        </div>
+        <aside class="stats-panel" aria-label="Статистика справочника">
+            <div class="stat-item">
+                <span class="stat-value">{{ documents_count }}</span>
+                <span class="stat-label">документов</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ categories_count }}</span>
+                <span class="stat-label">категорий</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ active_count }}</span>
+                <span class="stat-label">действующих</span>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<section class="container section-block">
+    <div class="section-heading">
+        <h2>Последние документы</h2>
+        <a href="{% url 'documents:list' %}">Все документы</a>
+    </div>
+    <div class="compact-list">
+        {% for document in recent_documents %}
+            <a class="compact-item" href="{% url 'documents:detail' document.pk %}">
+                <span>
+                    <strong>{{ document.title }}</strong>
+                    <small>{{ document.category.name }} · {{ document.adoption_date|date:"d.m.Y" }}</small>
+                </span>
+                <span class="status status-{{ document.status }}">{{ document.get_status_display }}</span>
+            </a>
+        {% empty %}
+            <p class="empty-state">Документы пока не добавлены. Загрузите демо-данные или добавьте записи через админ-панель.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
